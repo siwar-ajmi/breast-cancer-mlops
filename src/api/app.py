@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 # Prometheus metrics
 REQUEST_COUNT = Counter('api_requests_total', 'Total API requests')
 REQUEST_LATENCY = Histogram('api_request_duration_seconds', 'Request latency')
-PREDICTION_COUNT = Counter('predictions_total', 'Total predictions', ['class'])
+PREDICTION_COUNT = Counter('predictions_total', 'Total predictions', ['class_label'])
 
 app = FastAPI(
     title="Breast Cancer Prediction API",
@@ -90,7 +90,7 @@ async def predict(features: Features):
         probability = model.predict_proba(X_scaled)[0].tolist()
         
         # Update metrics
-        PREDICTION_COUNT.labels(class=str(prediction)).inc()
+     PREDICTION_COUNT.labels(class_label=str(prediction)).inc()
         
         # Calculate latency
         latency = time.time() - start_time

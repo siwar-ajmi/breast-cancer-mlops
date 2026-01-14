@@ -1,63 +1,15 @@
+services: 
+  mlflow: 
+    image: mlflow/mlflow:latest 
+    container_name: mlflow 
+    ports: 
+      - "5000:5000" 
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///mlflow.db 
  
-version: '3.8'
-
-services:
-  mlflow:
-    image: ghcr.io/mlflow/mlflow:v2.8.0
-    container_name: mlflow
-    ports:
-      - "5000:5000"
-    volumes:
-      - ./mlruns:/mlflow/mlruns
-      - ./mlartifacts:/mlflow/mlartifacts
-    command: >
-      mlflow server
-      --host 0.0.0.0
-      --port 5000
-      --backend-store-uri sqlite:///mlflow/mlruns/mlflow.db
-      --default-artifact-root /mlflow/mlartifacts
-    networks:
-      - mlops-network
-
-  training:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: training
-    volumes:
-      - ./data:/app/data
-      - ./models:/app/models
-      - ./mlruns:/app/mlruns
-    environment:
-      - MLFLOW_TRACKING_URI=http://mlflow:5000
-    depends_on:
-      - mlflow
-    networks:
-      - mlops-network
-    profiles:
-      - training
-
-  api:
-    build:
-      context: .
-      dockerfile: Dockerfile.api
-    container_name: breast-cancer-api
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./models:/app/models:ro
-    environment:
-      - MODEL_PATH=/app/models/production/model.pkl
-      - MODEL_VERSION=v1
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    restart: unless-stopped
-    networks:
-      - mlops-network
-
-networks:
-  mlops-network:
-    driver: bridge
+  api: 
+    build: 
+      context: . 
+      dockerfile: Dockerfile.api 
+    container_name: breast-cancer-api 
+    ports: 
+      - "8000:8000" 
