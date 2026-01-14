@@ -1,0 +1,18 @@
+schema: '2.0'
+stages:
+  load_data:
+    cmd: python src\data\data_loader.py
+    deps:
+    - path: src\data\data_loader.py
+      hash: md5
+      md5: c5e6c0e2cb20b231a7079451d540c513
+      size: 1935
+    outs:
+    - path: data\raw\features.csv
+      hash: md5
+      md5: b214eb96d6d8b49adaf7cc93d9f284da
+      size: 120810
+    - path: data\raw\target.csv
+      hash: md5
+      md5: 56b16fb9eb37aeda4537839bb0fa3f34
+      size: 1715

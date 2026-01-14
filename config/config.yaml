@@ -1,0 +1,40 @@
+ 
+project:
+  name: breast-cancer-mlops
+  version: 1.0.0
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  test_size: 0.2
+  random_state: 42
+
+model:
+  type: randomforest
+  params:
+    n_estimators: 100
+    max_depth: null
+    min_samples_split: 2
+    min_samples_leaf: 1
+
+training:
+  mlflow:
+    experiment_name: breast-cancer-classification
+    tracking_uri: http://localhost:5000
+  
+  zenml:
+    stack_name: mlops_stack
+
+optimization:
+  n_trials: 10
+  timeout: 300
+  metric: f1_score
+
+api:
+  host: 0.0.0.0
+  port: 8000
+  model_path: models/production/model.pkl
+
+monitoring:
+  enabled: true
+  prometheus_port: 9090

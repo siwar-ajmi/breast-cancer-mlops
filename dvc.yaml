@@ -1,0 +1,8 @@
+stages: 
+  load_data: 
+    cmd: python src\data\data_loader.py 
+    deps: 
+      - src\data\data_loader.py 
+    outs: 
+      - data\raw\features.csv 
+      - data\raw\target.csv 

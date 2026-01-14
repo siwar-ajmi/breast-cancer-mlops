@@ -1,0 +1,75 @@
+ 
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+
+# Test stage
+test:
+  stage: test
+  image: python:3.9
+  before_script:
+    - pip install -r requirements.txt
+    - pip install pytest pytest-cov flake8 black
+  script:
+    - black --check src/
+    - flake8 src/ --max-line-length=100
+    - pytest tests/ --cov=src
+  only:
+    - merge_requests
+    - main
+
+# Build training image
+build_training:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/training:$CI_COMMIT_SHA -f Dockerfile .
+    - docker tag $CI_REGISTRY_IMAGE/training:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/training:latest
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - docker push $CI_REGISTRY_IMAGE/training:$CI_COMMIT_SHA
+    - docker push $CI_REGISTRY_IMAGE/training:latest
+  only:
+    - main
+
+# Build API image
+build_api:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHA -f Dockerfile.api .
+    - docker tag $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/api:latest
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - docker push $CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHA
+    - docker push $CI_REGISTRY_IMAGE/api:latest
+  only:
+    - main
+
+# Continuous Training (Optional)
+continuous_training:
+  stage: deploy
+  image: $CI_REGISTRY_IMAGE/training:latest
+  script:
+    - python src/models/train.py --model randomforest --n_estimators 10
+  only:
+    - schedules
+  allow_failure: true
+
+# Deploy (Manual)
+deploy_production:
+  stage: deploy
+  image: docker:latest
+  script:
+    - echo "Deploying to production..."
+    - docker-compose -f docker-compose.yml up -d api
+  when: manual
+  only:
+    - main

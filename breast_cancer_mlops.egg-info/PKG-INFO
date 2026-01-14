@@ -1,0 +1,18 @@
+Metadata-Version: 2.4
+Name: breast-cancer-mlops
+Version: 1.0.0
+Summary: MLOps project for breast cancer classification
+Author: MLOps Team
+Requires-Python: >=3.9
+Requires-Dist: scikit-learn>=1.3.0
+Requires-Dist: pandas>=2.0.3
+Requires-Dist: numpy>=1.24.3
+Requires-Dist: mlflow>=2.8.0
+Requires-Dist: zenml>=0.45.0
+Requires-Dist: optuna>=3.4.0
+Requires-Dist: fastapi>=0.104.0
+Requires-Dist: uvicorn>=0.24.0
+Dynamic: author
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary
